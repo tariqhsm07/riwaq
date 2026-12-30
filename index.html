@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>رِواق | ركن قهوة العائلة</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header>
+
+    <div class="brand">
+      <svg width="38" height="49"
+           viewBox="0 0 40 50"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2">
+        <path d="M3 46V21Q3 10 20 3Q37 10 37 21V46Z
+        M10 26H28Q27 38 19 38T10 26
+        M28 27Q36 28 26 33
+        M10 41H30
+        M19 23C23 19 14 18 20 13
+        M23 23Q27 20 23 17"/>
+      </svg>
+
+      <div>
+        رِواق
+        <small>R I W A Q</small>
+      </div>
+    </div>
+
+    <button class="stock" onclick="stock()">
+      <svg viewBox="0 0 24 24">
+        <ellipse cx="12" cy="12"
+                 rx="8" ry="10.6"
+                 transform="rotate(40 12 12)"/>
+        <path d="M19 4C8 4 16 20 5 20"/>
+      </svg>
+      البُن
+    </button>
+
+    <button class="primary" onclick="bag()">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 7H20L21 21H3Z
+        M8 10V6a4 4 0 0 1 8 0v4"/>
+      </svg>
+
+      الطلبات
+      <b id="num">0</b>
+    </button>
+
+  </header>
+
+  <main>
+
+    <section>
+      <div>
+
+        <label>
+          صحم &nbsp; ✦ &nbsp; ركن قهوة العائلة
+        </label>
+
+        <h1>من خاطره بقهوة؟</h1>
+
+        <div class="hero-actions">
+
+          <button onclick="quiz()">
+            ✧ &nbsp; على ذوقي
+          </button>
+
+          <span>
+            بلمسة الباريستا
+            <strong>رغد</strong>
+          </span>
+
+        </div>
+
+      </div>
+    </section>
+
+    <div id="usual"></div>
+
+    <nav>
+      <h2>قائمة المشروبات</h2>
+      <div id="tabs"></div>
+    </nav>
+
+    <article>
+
+      <div class="card">
+        <button class="pic" onclick="openDrink(0)">
+          <img src="drink1.webp" alt="أمريكانو">
+        </button>
+        <div class="row">
+          <div>
+            <h3>أمريكانو</h3>
+            <span class="eng">AMERICANO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="pic" onclick="openDrink(1)">
+          <img src="drink2.webp" alt="إسبريسو">
+        </button>
+        <div class="row">
+          <div>
+            <h3>إسبريسو</h3>
+            <span class="eng">ESPRESSO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="pic" onclick="openDrink(2)">
+          <img src="drink3.webp" alt="شاي الأعشاب">
+        </button>
+        <div class="row">
+          <div>
+            <h3>شاي الأعشاب</h3>
+            <span class="eng">HERBAL TEA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="pic" onclick="openDrink(3)">
+          <img src="drink4.webp" alt="قهوة تركية">
+        </button>
+        <div class="row">
+          <div>
+            <h3>قهوة تركية</h3>
+            <span class="eng">TURKISH COFFEE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="pic" onclick="openDrink(4)">
+          <img src="drink5.webp" alt="كابتشينو">
+        </button>
+        <div class="row">
+          <div>
+            <h3>كابتشينو</h3>
+            <span class="eng">CAPPUCCINO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="pic" onclick="openDrink(5)">
+          <img src="drink6.webp" alt="V60">
+        </button>
+        <div class="row">
+          <div>
+            <h3>في ٦٠</h3>
+            <span class="eng">V60</span>
+          </div>
+        </div>
+      </div>
+
+    </article>
+
+    <footer>
+      صُنع بحب في صحم &nbsp; ♡ &nbsp; طارق
+    </footer>
+
+  </main>
+
+  <dialog>
+    <button class="circle close"
+            aria-label="إغلاق"
+            onclick="modal.close()">
+      ×
+    </button>
+
+    <div id="panel"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
