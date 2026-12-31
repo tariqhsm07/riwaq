@@ -645,23 +645,45 @@ function notifyOrder(order, action) {
   row.setAttribute('role','status');
   row.style.cssText='padding:10px;text-align:center;background:#fff4df;color:#243e36;border-radius:12px;margin:8px auto;max-width:94%';
   panel.prepend(row);
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(4)), n => n.toString(16).padStart(2,'0')).join('');
+  const message = body + '\n#' + id;
   async function send() {
     row.textContent = 'جارٍ إرسال التنبيه…';
     const control = new AbortController();
-    const timer = setTimeout(() => control.abort(), 12000);
+    const timer = setTimeout(() => control.abort(), 15000);
+    let reason = 'تعذّر الاتصال بخدمة ntfy';
     try {
-      const result = await fetch('https://ntfy.sh/' + topic, {
-        method:'POST', body, signal:control.signal, keepalive:true,
-        credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'
+      const result = await fetch('https://ntfy.sh/', {
+        method:'POST', signal:control.signal, credentials:'omit', referrerPolicy:'no-referrer',
+        body:JSON.stringify({topic, title:'رِواق ☕', message})
       });
-      if (!result.ok || (await result.json()).event !== 'message') throw Error();
-      row.textContent = '✓ تم إرسال التنبيه';
+      if (!result.ok) {
+        reason = 'ردّت خدمة ntfy بالرمز ' + result.status;
+        throw Error();
+      }
+      reason = 'ردّ غير متوقع من ntfy';
+      const receipt = await result.json();
+      if (receipt.event !== 'message' || receipt.topic !== topic) throw Error();
+      row.textContent = '✓ استلمت خدمة ntfy التنبيه رقم ' + id;
     } catch {
-      row.textContent = 'حُفظ التغيير على جهازك. تعذّر تأكيد إرسال التنبيه. ';
-      const retry = document.createElement('button');
-      retry.textContent = 'إعادة إرسال التنبيه';
-      retry.onclick = send;
-      row.append(retry);
+      if (control.signal.aborted) reason = 'انتهت مهلة الاتصال';
+      if (navigator.onLine === false) reason = 'الجهاز غير متصل بالإنترنت';
+      row.textContent = reason + ' · لم يتأكد الإرسال. تحقّق من القناة قبل المحاولة لتجنب تكرار التنبيه. رقم ' + id;
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.enctype = 'text/plain';
+      form.action = 'https://ntfy.sh/' + topic;
+      form.target = '_blank';
+      form.rel = 'noreferrer noopener';
+      const field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = 'Riwaq';
+      field.value = message;
+      const direct = document.createElement('button');
+      direct.type = 'submit';
+      direct.textContent = 'إرسال مباشر في صفحة جديدة';
+      form.append(field, direct);
+      row.append(form);
     } finally { clearTimeout(timer); }
   }
   send();
