@@ -510,6 +510,7 @@ function openDrink(i, j = -1, old = null) {
 
     </label>
 
+    <small class="muted">${familyTopic() ? 'يُرسل الاسم وتفاصيل الطلب عبر ntfy. يقدر من معه رابط العائلة يشوف التنبيهات.' : 'الحفظ على جهازك فقط. افتح رابط العائلة لإرسال التنبيهات.'}</small>
     <div class="row bottom">
 
       <button
@@ -625,6 +626,47 @@ function pick(i) {
     ).join('');
 }
 
+// The family link carries the topic in its fragment, never in the public source.
+function familyTopic() {
+  const key = new URLSearchParams(location.hash.slice(1)).get('family');
+  return /^[a-f0-9]{32}$/.test(key || '') ? 'riwaq-' + key : '';
+}
+function notifyOrder(order, action) {
+  const topic = familyTopic();
+  if (!topic) return;
+  const body = [
+    '☕ رِواق · ' + action,
+    String(order.person).replace(/[\r\n]/g,' ').slice(0,40) + ' · ' + names[order.i] + ' × ' + order.qty,
+    [order.temp ? 'مثلّج' : 'حار', order.i !== 2 && db.beans[order.b]?.[0]?.slice(0,60),
+     [0,1,4].includes(order.i) && ['سنجل','دبل'][order.shot],
+     ['بدون سكر','ملعقة سكر','ملعقتين سكر'][order.sugar]].filter(Boolean).join(' · ')
+  ].join('\n');
+  const row = document.createElement('div');
+  row.setAttribute('role','status');
+  row.style.cssText='padding:10px;text-align:center;background:#fff4df;color:#243e36;border-radius:12px;margin:8px auto;max-width:94%';
+  panel.prepend(row);
+  async function send() {
+    row.textContent = 'جارٍ إرسال التنبيه…';
+    const control = new AbortController();
+    const timer = setTimeout(() => control.abort(), 12000);
+    try {
+      const result = await fetch('https://ntfy.sh/' + topic, {
+        method:'POST', body, signal:control.signal, keepalive:true,
+        credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'
+      });
+      if (!result.ok || (await result.json()).event !== 'message') throw Error();
+      row.textContent = '✓ تم إرسال التنبيه';
+    } catch {
+      row.textContent = 'حُفظ التغيير على جهازك. تعذّر تأكيد إرسال التنبيه. ';
+      const retry = document.createElement('button');
+      retry.textContent = 'إعادة إرسال التنبيه';
+      retry.onclick = send;
+      row.append(retry);
+    } finally { clearTimeout(timer); }
+  }
+  send();
+}
+
 // Add Order
 
 function add() {
@@ -652,18 +694,21 @@ function add() {
     db.orders[edit] = { ...draft };
   }
 
+  const action = edit < 0 ? 'طلب جديد' : 'تعديل طلب';
+  const submitted = { ...draft };
   save();
   bag();
+  notifyOrder(submitted, action);
 }
 
 // Remove Order
 
 function removeOrder(i) {
 
-  db.orders.splice(i, 1);
-
+  const [removed] = db.orders.splice(i, 1);
   save();
   bag();
+  if (removed) notifyOrder(removed, 'إلغاء طلب');
 }
 
 // Preparation Calculator
